@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project</title>
+    <link rel="stylesheet" href="style.css?v=20260901155441" />
+    <!-- applied before first paint so the page never flashes light then dark -->
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+    </script>
+  </head>
+  <body>
+    <!-- the same desktop floor as the home screen, so the window has real
+         content to blur - translucency over a blank page is just grey -->
+    <div class="floor" aria-hidden="true"><div class="floor__plane"></div></div>
+
+    <div class="window-stage">
+      <div class="window">
+        <div class="win-chrome">
+          <div class="win-lights">
+            <a class="wl wl-close" href="index.html" aria-label="Close"><span>&#10005;</span></a>
+            <span class="wl wl-min" aria-hidden="true"><span>&#8722;</span></span>
+            <span class="wl wl-max" aria-hidden="true"><span>&#43;</span></span>
+          </div>
+          <div class="win-title" id="window-title"></div>
+          <div></div>
+        </div>
+        <div class="window-inner">
+          <a href="index.html" class="back-btn" id="back-btn">&#8249;&nbsp;Desktop</a>
+          <div id="win"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="content.data.js"></script>
+
+    <script src="content.js?v=20260901155441"></script>
+    <script>
+      loadProjects().then(PROJECTS => {
+      const slug = new URLSearchParams(location.search).get("p");
+      const base = PROJECTS.find(x => x.slug === slug) || PROJECTS[0];
+
+      // the language chosen on the desktop carries through to the pages
+      const lang = localStorage.getItem("lang") || "en";
+      const zh = lang === "zh" && base.zh ? base.zh : null;
+      document.documentElement.lang = zh ? "zh" : "en";
+      document.body.classList.toggle("lang-zh", !!zh);
+
+      // fall back field by field, so a missing translation shows English
+      // rather than an empty section
+      const p = zh
+        ? {
+            ...base,
+            name: zh.name || base.name,
+            tagline: zh.tagline || base.tagline,
+            meta: zh.meta || base.meta,
+            blurb: zh.blurb || base.blurb,
+            demo: base.demo && { ...base.demo, ...(zh.demo || {}) },
+            shots: base.shots.map((s, i) => {
+              const cap = (zh.shots || [])[i];
+              if (!cap) return s;
+              return typeof s === "string" ? cap : { ...s, cap };
+            }),
+            updates: (zh.updates || []).length ? zh.updates : base.updates
+          }
+        : base;
+
+      const T = zh
+        ? { back: "桌面", shots: "截图", what: "这是什么", updates: "更新" }
+        : { back: "Desktop", shots: "Screenshots", what: "What it is", updates: "Updates" };
+
+      document.title = p.name;
+      document.getElementById("back-btn").innerHTML = "&#8249;&nbsp;" + T.back;
+      document.getElementById("window-title").textContent = "manhay.dev/" + p.slug;
+
+      function ctaHtml(d) {
+        if (!d) return "";
+        if (d.kind === "download") {
+          return `<a class="cta" href="${d.file}">
+                    <svg viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                      <path d="M11 3v11m0 0 4.2-4.2M11 14l-4.2-4.2" stroke="currentColor"
+                            stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M4 16.5v1A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5v-1"
+                            stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
+                    <span class="cta-label">${d.label}</span>
+                    <span class="cta-note">${d.note}</span>
+                  </a>`;
+        }
+        return `<a class="cta cta-live" href="${d.file}">
+                  <svg viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M8 5.6v10.8l9-5.4z" fill="currentColor"/>
+                  </svg>
+                  <span class="cta-label">${d.label}</span>
+                  <span class="cta-note">${d.note}</span>
+                </a>`;
+      }
+
+      document.getElementById("win").innerHTML = `
+        <div class="listing-head">
+          ${p.isUser ? `<img class="head-pfp" src="assets/pfp.jpg" alt="${p.name}">` : ""}
+          <div class="head-text">
+            <h1>${p.name}</h1>
+            <p class="listing-tagline">${p.tagline}</p>
+            <div class="pills">${p.meta.map(m => `<span class="pill">${m}</span>`).join("")}</div>
+          </div>
+          ${ctaHtml(p.demo)}
+        </div>
+
+        ${p.shots.length ? `
+        <div class="section">
+          <h2>${T.shots}</h2>
+          <div class="carousel" id="carousel">
+            ${p.shots.map((s, i) => {
+              const imgs = s.imgs || (s.img ? [s.img] : null);
+              return `
+              <div class="shot ${i === 0 ? "active" : ""}">
+                ${imgs
+                  ? `<div class="shot-pair">
+                       ${imgs.map(src => `
+                         <button class="shot-open" data-src="${src}" aria-label="View full screen">
+                           <img class="shot-img" src="${src}" alt="${s.cap}">
+                         </button>`).join("")}
+                     </div>
+                     <span class="shot-cap shot-cap--over">${s.cap}</span>`
+                  : `<span class="shot-ph">screenshot ${i + 1} of ${p.shots.length}</span>
+                     <span class="shot-cap">${s}</span>`}
+              </div>`;
+            }).join("")}
+            ${p.shots.length > 1 ? `
+              <button class="car-btn car-prev" data-dir="-1" aria-label="Previous">&#8249;</button>
+              <button class="car-btn car-next" data-dir="1" aria-label="Next">&#8250;</button>` : ""}
+          </div>
+          ${p.shots.length > 1 ? `<div class="dots" id="dots">
+            ${p.shots.map((_, i) => `<button class="dot ${i === 0 ? "active" : ""}" data-i="${i}"></button>`).join("")}
+          </div>` : ""}
+        </div>` : ""}
+
+        <div class="section">
+          <h2>${T.what}</h2>
+          ${p.blurb.map(b => `<p>${b}</p>`).join("")}
+        </div>
+
+        ${p.updates.length ? `
+        <div class="section">
+          <h2>${T.updates}</h2>
+          ${p.updates.map(u => `
+            <div class="update">
+              <div class="update-date">${u.date}</div>
+              <p class="update-body">${u.body}</p>
+            </div>`).join("")}
+        </div>` : ""}
+        <div class="window-foot"></div>
+      `;
+
+      // carousel
+      const shots = [...document.querySelectorAll(".shot")];
+      const dots = [...document.querySelectorAll(".dot")];
+      let idx = 0;
+      function go(n) {
+        idx = (n + shots.length) % shots.length;
+        shots.forEach((s, i) => s.classList.toggle("active", i === idx));
+        dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+      }
+      document.querySelectorAll(".car-btn").forEach(b =>
+        b.addEventListener("click", () => go(idx + Number(b.dataset.dir)))
+      );
+
+      /* ---------- full screen viewer ---------- */
+
+      // flat list of every board, so the viewer can page through them all
+      const BOARDS = p.shots.flatMap(s => s.imgs || (s.img ? [s.img] : []));
+
+      if (BOARDS.length) {
+        const lb = document.createElement("div");
+        lb.className = "lightbox";
+        lb.hidden = true;
+        lb.innerHTML = `
+          <button class="lb-close" aria-label="Close">&#10005;</button>
+          <button class="lb-nav lb-prev" aria-label="Previous">&#8249;</button>
+          <img class="lb-img" alt="">
+          <button class="lb-nav lb-next" aria-label="Next">&#8250;</button>
+          <div class="lb-count"></div>`;
+        document.body.appendChild(lb);
+
+        const lbImg = lb.querySelector(".lb-img");
+        const lbCount = lb.querySelector(".lb-count");
+        let lbIdx = 0;
+
+        function show(n) {
+          lbIdx = (n + BOARDS.length) % BOARDS.length;
+          lbImg.src = BOARDS[lbIdx];
+          lbCount.textContent = `${lbIdx + 1} / ${BOARDS.length}`;
+        }
+        function openLb(src) {
+          show(Math.max(0, BOARDS.indexOf(src)));
+          lb.hidden = false;
+          document.body.style.overflow = "hidden";
+        }
+        function closeLb() {
+          lb.hidden = true;
+          document.body.style.overflow = "";
+        }
+
+        document.querySelectorAll(".shot-open").forEach(b =>
+          b.addEventListener("click", () => openLb(b.dataset.src))
+        );
+        lb.querySelector(".lb-close").addEventListener("click", closeLb);
+        lb.querySelector(".lb-prev").addEventListener("click", () => show(lbIdx - 1));
+        lb.querySelector(".lb-next").addEventListener("click", () => show(lbIdx + 1));
+        // clicking the backdrop closes; clicking the board itself does not
+        lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+
+        document.addEventListener("keydown", e => {
+          if (lb.hidden) return;
+          if (e.key === "Escape") closeLb();
+          if (e.key === "ArrowLeft") show(lbIdx - 1);
+          if (e.key === "ArrowRight") show(lbIdx + 1);
+        });
+      }
+      dots.forEach(d => d.addEventListener("click", () => go(Number(d.dataset.i))));
+      document.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft") go(idx - 1);
+        if (e.key === "ArrowRight") go(idx + 1);
+      });
+
+      }).catch(contentError);
+    </script>
+  </body>
+</html>

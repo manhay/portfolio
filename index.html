@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio</title>
+    <link rel="stylesheet" href="style.css?v=20260901155441" />
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+    </script>
+  </head>
+  <body>
+    <div id="loading-overlay" class="loading-overlay">
+      <img src="assets/loading.gif" alt="Loading" />
+    </div>
+
+    <!-- Perspective tiled floor, drawn in CSS so it scales to any viewport -->
+    <div class="floor" aria-hidden="true"><div class="floor__plane"></div></div>
+
+    <!-- Spline 3D character (cursor-following) - behind content -->
+    <div id="spline-container">
+      <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.56/build/spline-viewer.js"></script>
+      <spline-viewer url="https://prod.spline.design/OL8fMTwrR9Fwp5gq/scene.splinecode"></spline-viewer>
+    </div>
+
+    <!-- Clickbox over the cat. The scene is a canvas, so the pop is done by
+         scaling the viewer about the cat's own position rather than the cat. -->
+    <div id="cat-clickbox" class="cat-clickbox" aria-label="Poke the cat" role="button" tabindex="0"></div>
+
+    <!-- Overlay to hide Spline watermark (bottom-right) -->
+
+    <main class="desktop">
+      <div class="icon-grid" id="icon-grid"></div>
+    </main>
+
+    <!-- notification banners stack above the dock, right hand side -->
+    <div class="notif-stack" id="notif-stack" aria-live="polite"></div>
+
+    <!-- bin animation draws here so nothing clips it -->
+    <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+    <div class="dock" id="dock" role="toolbar" aria-label="Links"></div>
+
+    <script src="content.data.js"></script>
+
+    <script src="content.js?v=20260901155441"></script>
+    <script src="dock.js?v=20260901155441"></script>
+    <script src="menubar.js?v=20260901155441"></script>
+    <script src="notes.js?v=20260901155441"></script>
+    <script>
+      var PROJECTS = [];
+      const overlay = document.getElementById("loading-overlay");
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        setTimeout(() => overlay.remove(), 500);
+      }, 1400);
+
+      // The Spline viewer paints its own logo into an open shadow root.
+      // Remove the node and keep a rule in place in case it re-renders.
+      function stripSplineLogo() {
+        const viewer = document.querySelector("spline-viewer");
+        const root = viewer && viewer.shadowRoot;
+        if (!root) return false;
+        if (!root.querySelector("style[data-no-logo]")) {
+          const s = document.createElement("style");
+          s.setAttribute("data-no-logo", "");
+          s.textContent = "#logo{display:none!important}";
+          root.appendChild(s);
+        }
+        const logo = root.getElementById("logo");
+        if (logo) logo.remove();
+        return true;
+      }
+
+      const logoPoll = setInterval(() => {
+        if (stripSplineLogo()) {
+          clearInterval(logoPoll);
+          const root = document.querySelector("spline-viewer").shadowRoot;
+          new MutationObserver(stripSplineLogo).observe(root, {
+            childList: true,
+            subtree: true
+          });
+        }
+      }, 150);
+      setTimeout(() => clearInterval(logoPoll), 20000);
+
+      /* ---------- icons ---------- */
+
+      // white user file - same silhouette as the others so the 3D reads the same
+      function userIcon() {
+        const dark = theme === "dark";
+        const face = dark ? "#232935" : "#ffffff";
+        const face2 = dark ? "#171c24" : "#e4e8ee";
+        const line = dark ? "#8f9bb0" : "#7c8797";
+        const fold = dark ? "#39424f" : "#c9d0da";
+        const person = dark ? "#c3cddd" : "#6b7686";
+        return `
+          <svg class="file-svg" width="86" height="99" viewBox="0 0 38 44" aria-hidden="true">
+            <defs>
+              <linearGradient id="ug" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%"   stop-color="${face}"/>
+                <stop offset="60%"  stop-color="${face}"/>
+                <stop offset="100%" stop-color="${face2}"/>
+              </linearGradient>
+              <linearGradient id="ugs" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M3 1.5 h22 l10 10 v31 h-32 z" fill="url(#ug)"
+                  stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M25 1.5 v10 h10 z" fill="${fold}"/>
+            <path d="M25 1.5 v10 h10" fill="none" stroke="${line}"
+                  stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M3 1.5 h22 l10 10 v6 h-32 z" fill="url(#ugs)"/>
+            <!-- person -->
+            <circle cx="19" cy="24" r="4.6" fill="${person}"/>
+            <path d="M11 37 a8 8 0 0 1 16 0 z" fill="${person}"/>
+          </svg>`;
+      }
+
+      // Ark Pixel is a fixed-size bitmap font, so long glyphs overflow the
+      // 38-unit icon. A hidden SVG <text> reports 0 width, so measure with a
+      // canvas and only trust it once the webfont has loaded; until then render
+      // at the base size and re-render on load.
+      const glyphFit = (() => {
+        const base = 10.6, maxW = 31;
+        const ctx = document.createElement("canvas").getContext("2d");
+        let ready = false;
+        document.fonts.load(`10.6px "Ark Pixel"`, "SKILL.md xaml")
+          .then(() => { ready = true; render(); })
+          .catch(() => {});
+        return glyph => {
+          if (!ready) return base;
+          ctx.font = `10.6px "Ark Pixel", monospace`;
+          const w = ctx.measureText(glyph).width;
+          return w <= maxW ? base : +(base * maxW / w).toFixed(2);
+        };
+      })();
+
+      function fileIcon(accent, glyph, i) {
+        const g = "g" + i;
+        const dark = theme === "dark";
+        const body = dark ? "#1b2029" : "#ffffff";
+        const gloss = dark ? "rgba(255,255,255,.22)" : "#ffffff";
+        const fs = glyphFit(glyph);
+        return `
+          <svg class="file-svg" width="86" height="99" viewBox="0 0 38 44" aria-hidden="true">
+            <defs>
+              <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%"   stop-color="${body}"/>
+                <stop offset="58%"  stop-color="${body}"/>
+                <stop offset="100%" stop-color="${accent}" stop-opacity="${dark ? ".42" : ".26"}"/>
+              </linearGradient>
+              <linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${gloss}" stop-opacity="${dark ? ".5" : ".95"}"/>
+                <stop offset="100%" stop-color="${gloss}" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M3 1.5 h22 l10 10 v31 h-32 z" fill="url(#${g})"
+                  stroke="${accent}" stroke-opacity=".9" stroke-width="1.5"
+                  stroke-linejoin="round"/>
+            <path d="M25 1.5 v10 h10 z" fill="${accent}" fill-opacity=".34"/>
+            <path d="M25 1.5 v10 h10" fill="none" stroke="${accent}"
+                  stroke-opacity=".9" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M3 1.5 h22 l10 10 v6 h-32 z" fill="url(#${g}s)"/>
+            <text x="19" y="36" text-anchor="middle" font-family="Ark Pixel, monospace"
+                  font-size="${fs}" fill="${accent}">${glyph}</text>
+          </svg>`;
+      }
+
+      /* ---------- language ---------- */
+
+      let lang = localStorage.getItem("lang") || "en";
+      let theme = localStorage.getItem("theme") || "light";
+      document.documentElement.dataset.theme = theme;
+
+      // exposed so the menu bar's Theme submenu can drive it
+      window.setTheme = t => {
+        theme = t;
+        localStorage.setItem("theme", t);
+        document.documentElement.dataset.theme = t;
+        render();
+      };
+      window.getTheme = () => theme;
+
+      function label(p) {
+        return lang === "zh" && p.zh ? p.zh.name : p.name;
+      }
+      function kind(p) {
+        return lang === "zh" && p.zh ? p.zh.kind : p.meta[0];
+      }
+
+      function render() {
+        document.documentElement.lang = lang === "zh" ? "zh" : "en";
+        document.body.classList.toggle("lang-zh", lang === "zh");
+
+        document.getElementById("icon-grid").innerHTML = PROJECTS.map((p, i) => {
+          const accent = theme === "dark" && p.accentDark ? p.accentDark : p.accent;
+          return `
+          <a class="file ${p.isUser ? "file--user" : ""}"
+             href="project.html?p=${p.slug}"
+             style="--accent:${accent}">
+            ${p.isUser ? userIcon() : fileIcon(accent, p.glyph, i)}
+            <span class="file-name">${label(p)}</span>
+            <span class="file-kind">${kind(p)}</span>
+          </a>`;
+        }).join("");
+
+        const t = document.querySelector('.dock-app[data-app="translate"] .dock-tip');
+        if (t) t.textContent = lang === "zh" ? "翻译" : "Translate";
+        const slot = document.querySelector(".tr-slot");
+        if (slot) slot.innerHTML = translateIcon(lang);
+        if (window.refreshMenubar) window.refreshMenubar();
+        if (window.refreshNotes) window.refreshNotes();
+      }
+
+      /* ---------- poke the cat ---------- */
+
+      const catBox = document.getElementById("cat-clickbox");
+      const splineWrap = document.getElementById("spline-container");
+
+      function popCat() {
+        if (!splineWrap || splineWrap.classList.contains("is-popped")) return;
+        splineWrap.classList.add("is-popped");
+        setTimeout(() => splineWrap.classList.remove("is-popped"), 320);
+      }
+
+      // fires on press, not release, so the feedback lands with the finger
+      catBox.addEventListener("pointerdown", popCat);
+      catBox.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); popCat(); }
+      });
+
+      /* ================= dock ================= */
+
+      const dockEl = document.getElementById("dock");
+      const stack = document.getElementById("notif-stack");
+      const fx = document.getElementById("fx-layer");
+
+      dockEl.innerHTML = DOCK_APPS.map(a => `
+        ${a.id === "bin" ? '<span class="dock-sep"></span>' : ""}
+        <button type="button" class="dock-app ${a.id === "bin" ? "dock-app--bin" : ""}"
+                data-app="${a.id}" aria-label="${a.label}">
+          ${a.id === "translate"
+            ? `<span class="tr-slot">${translateIcon(lang)}</span>`
+            : a.id === "bin"
+            ? `<span class="bin-stage">
+                 <span class="bin-reveal">
+                   <span class="bin-cat">
+                     <img src="assets/cat.png" alt=""
+                          onerror="this.outerHTML = PAW_SVG">
+                     <span class="bin-paper">${PAPER_SVG}</span>
+                   </span>
+                 </span>
+                 <span class="bin-body">
+                   <img src="assets/bin.png" alt=""
+                        onerror="this.outerHTML = ICONS.bin">
+                 </span>
+               </span>`
+            : ICONS[a.id]}
+          <span class="dock-tip">${a.label}</span>
+        </button>
+      `).join("");
+
+      /* ---- notifications ---- */
+
+      function dismiss(el) {
+        el.classList.add("is-out");
+        setTimeout(() => el.remove(), 260);
+      }
+
+      function notify({ app, title, body, actions = [], timeout = 0 }) {
+        // one banner per app, like Notification Center coalescing
+        stack.querySelectorAll(`[data-for="${app}"]`).forEach(n => n.remove());
+
+        const n = document.createElement("div");
+        n.className = "notif";
+        n.dataset.for = app;
+        n.innerHTML = `
+          <div class="notif-icon">${app === "translate" ? translateIcon(lang) : ICONS[app]}</div>
+          <div class="notif-main">
+            <div class="notif-title">${title}</div>
+            <div class="notif-body">${body}</div>
+            ${actions.length ? '<div class="notif-actions"></div>' : ""}
+          </div>
+          <button class="notif-close" aria-label="Close">&times;</button>`;
+
+        const row = n.querySelector(".notif-actions");
+        actions.forEach(a => {
+          const b = document.createElement("button");
+          b.className = "notif-btn" + (a.primary ? " is-primary" : "");
+          b.textContent = a.label;
+          b.addEventListener("click", () => {
+            if (a.run) a.run();
+            dismiss(n);
+          });
+          row.appendChild(b);
+        });
+
+        n.querySelector(".notif-close").addEventListener("click", () => dismiss(n));
+        stack.appendChild(n);
+        requestAnimationFrame(() => n.classList.add("is-in"));
+        if (timeout) setTimeout(() => n.isConnected && dismiss(n), timeout);
+        return n;
+      }
+
+      const T = {
+        open:   () => (lang === "zh" ? "打开" : "Open"),
+        cancel: () => (lang === "zh" ? "取消" : "Cancel"),
+        ask:    host => (lang === "zh" ? `跳转到 ${host}？` : `Redirect to ${host}?`),
+        copy:   () => (lang === "zh" ? "复制" : "Copy"),
+        copied: () => (lang === "zh" ? "已复制" : "Copied")
+      };
+
+      function linkNotice(app, label, url) {
+        const host = new URL(url).hostname.replace(/^www\./, "");
+        notify({
+          app,
+          title: label,
+          body: T.ask(host),
+          actions: [
+            { label: T.open(), primary: true,
+              run: () => window.open(url, "_blank", "noopener") },
+            { label: T.cancel() }
+          ]
+        });
+      }
+
+      function copyRow(label, addr) {
+        return `<span class="mail-row">
+                  <span class="mail-label">${label}</span>
+                  <span class="mail-line">
+                    <code>${addr}</code>
+                    <button class="mail-copy" data-copy="${addr}">${T.copy()}</button>
+                  </span>
+                </span>`;
+      }
+
+      /* ---- bin: paw swipes, paper flies off in an arc ---- */
+
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      function throwPaper(btn) {
+        if (btn.dataset.busy) return;
+        btn.dataset.busy = "1";
+
+        const held = btn.querySelector(".bin-paper");
+
+        // cat and ball rise together - the ball is a child of the cat, so it
+        // is carried on the paw rather than animated on its own clock
+        btn.classList.add("paw-out");
+
+        setTimeout(() => {
+          // hand off at the exact spot the paw has reached, so the launch
+          // continues the same motion instead of restarting somewhere else
+          const from = held.getBoundingClientRect();
+          btn.classList.add("thrown");
+
+          // Two throw styles, chosen at random. Both are true parabolas - X is
+          // linear throughout while Y eases - but they differ in where the apex
+          // sits. Endpoints are derived from the viewport rather than fixed
+          // distances, so the paper always finishes its track off-frame even in
+          // a short or narrow window.
+          // innerWidth/innerHeight can report 0 in some embedded contexts,
+          // which would leave the arc falling short of the edge - read the
+          // document element first and keep sane fallbacks
+          const vw = document.documentElement.clientWidth || window.innerWidth || 1280;
+          const vh = document.documentElement.clientHeight || window.innerHeight || 800;
+          const margin = 150;
+          const arc = Math.random() < 0.5;
+
+          const ball = document.createElement("div");
+          ball.className = "throw" + (arc ? " throw--arc" : "");
+          ball.style.left = from.left + "px";
+          ball.style.top = from.top + "px";
+
+          // mostly thrown right, occasionally left; far enough that a low arc
+          // can also clear the side edge on the way down
+          const dir = Math.random() < 0.78 ? 1 : -1;
+          const reach = dir > 0 ? vw - from.left : from.left;
+          const tx = dir * (reach * rand(0.55, 1.05) + margin);
+
+          if (arc) {
+            // apex stays on screen, then it drops out of the bottom edge
+            ball.style.setProperty("--peak", (-rand(140, 300)).toFixed(0) + "px");
+            ball.style.setProperty("--fall", (vh - from.top + margin).toFixed(0) + "px");
+            ball.style.setProperty("--dur", rand(1.5, 2.1).toFixed(2) + "s");
+          } else {
+            // steep - straight up and out through the top
+            ball.style.setProperty("--ty", (-(from.top + rand(160, 380))).toFixed(0) + "px");
+            ball.style.setProperty("--dur", rand(0.95, 1.4).toFixed(2) + "s");
+          }
+
+          ball.style.setProperty("--tx", tx.toFixed(0) + "px");
+          ball.style.setProperty("--spin", rand(-900, 900).toFixed(0) + "deg");
+          ball.innerHTML = `<div class="throw-y"><div class="throw-spin">${PAPER_SVG}</div></div>`;
+          fx.appendChild(ball);
+          setTimeout(() => ball.remove(), 2500);
+        }, 300);
+
+        setTimeout(() => btn.classList.remove("paw-out"), 520);
+        setTimeout(() => {
+          btn.classList.remove("thrown");   // ball back on the paw for next time
+          delete btn.dataset.busy;
+        }, 900);
+      }
+
+      /* ---- wiring ---- */
+
+      dockEl.addEventListener("click", e => {
+        const btn = e.target.closest(".dock-app");
+        if (!btn) return;
+        const id = btn.dataset.app;
+        const app = DOCK_APPS.find(a => a.id === id);
+
+        if (id === "translate") {
+          lang = lang === "en" ? "zh" : "en";
+          localStorage.setItem("lang", lang);
+          render();
+          // banners were written in the old language, so clear them
+          stack.querySelectorAll(".notif").forEach(n => n.remove());
+          notify({
+            app: "translate",
+            title: lang === "zh" ? "语言" : "Language",
+            body: lang === "zh" ? "已切换为中文。" : "Switched to English.",
+            timeout: 2600
+          });
+          return;
+        }
+
+        if (id === "mail") {
+          const n = notify({
+            app: "mail",
+            title: lang === "zh" ? "邮箱" : "Email",
+            body: `${copyRow(lang === "zh" ? "个人" : "Personal", CONTACT.personal)}
+                   ${copyRow(lang === "zh" ? "学校" : "School", CONTACT.school)}`
+          });
+          n.querySelectorAll(".mail-copy").forEach(b =>
+            b.addEventListener("click", async () => {
+              try {
+                await navigator.clipboard.writeText(b.dataset.copy);
+                b.textContent = T.copied();
+                setTimeout(() => (b.textContent = T.copy()), 1600);
+              } catch (_) {
+                window.location.href = "mailto:" + b.dataset.copy;
+              }
+            })
+          );
+          return;
+        }
+
+        if (id === "wechat") {
+          notify({
+            app: "wechat",
+            title: lang === "zh" ? "微信" : "WeChat",
+            // the card already carries its own name, photo and caption,
+            // so no extra caption line here
+            body: `<img class="qr" src="assets/wechat-qr.jpeg" alt="WeChat QR code"
+                        onerror="this.replaceWith(Object.assign(document.createElement('span'),
+                        {className:'qr-missing',textContent:'assets/wechat-qr.jpeg not found'}))">`
+          });
+          return;
+        }
+
+        if (id === "notes") {
+          if (window.openNotes) window.openNotes();
+          return;
+        }
+
+        if (id === "bin") {
+          throwPaper(btn);
+          return;
+        }
+
+        if (app && app.url) linkNotice(id, app.label, app.url);
+      });
+
+      // every word on the site comes from content.md
+      loadProjects()
+        .then(list => {
+          PROJECTS = list;
+          render();
+          initMenubar();
+          initNotes();
+        })
+        .catch(contentError);
+    </script>
+  </body>
+</html>

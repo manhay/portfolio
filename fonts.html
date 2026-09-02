@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Type comparison</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
+<style>
+  @font-face {
+    font-family: "Ark Pixel";
+    src: url("assets/fonts/ark-pixel-subset.woff2") format("woff2");
+    font-display: swap;
+  }
+  :root {
+    --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 80px; background: #fff; color: #1e2733;
+         font-family: var(--sys); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lede { color: #6b7280; font-size: 14px; margin: 0 0 34px; max-width: 60ch; line-height: 1.6; }
+  table { border-collapse: collapse; width: 100%; max-width: 1080px; margin-bottom: 40px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .6px; text-transform: uppercase;
+       color: #9aa3af; font-weight: 600; padding: 0 14px 10px 0; border-bottom: 1px solid #e5e7eb; }
+  td { padding: 14px 14px 14px 0; border-bottom: 1px solid #f1f3f5; vertical-align: middle; }
+  .pixelify { font-family: "Pixelify Sans", monospace; }
+  .ark { font-family: "Ark Pixel", monospace; }
+  .sys  { font-family: var(--sys); font-weight: 600; }
+  h2 { font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: #9aa3af;
+       margin: 34px 0 12px; font-weight: 600; }
+  .note { font-size: 13px; color: #6b7280; line-height: 1.6; max-width: 62ch; margin: 8px 0 0; }
+  .bad { color: #b4530f; }
+  .good { color: #2f7d4f; }
+  .sizes span { display: inline-block; margin-right: 26px; vertical-align: baseline; }
+  .tag { font-size: 11px; color: #9aa3af; display: block; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <h1>Title type — Pixelify Sans vs Ark Pixel</h1>
+  <p class="lede">Ark Pixel draws Latin and Chinese on one grid, so both languages match.
+     Pixelify Sans has no Chinese, which is why the current site falls back to the system font.
+     Subset to this site's 733 glyphs, Ark Pixel is 25.7&nbsp;KB.</p>
+
+  <h2>Project titles at 36px</h2>
+  <table>
+    <tr><th style="width:34%">Pixelify Sans (now)</th><th style="width:33%">Ark Pixel</th><th>Chinese — current fallback vs Ark Pixel</th></tr>
+    <tr>
+      <td class="pixelify" style="font-size:36px">Loom Finance</td>
+      <td class="ark" style="font-size:36px">Loom Finance</td>
+      <td><span class="sys" style="font-size:34px">情人节贺卡</span><span class="tag">system font</span></td>
+    </tr>
+    <tr>
+      <td class="pixelify" style="font-size:36px">About Me</td>
+      <td class="ark" style="font-size:36px">About Me</td>
+      <td><span class="ark" style="font-size:36px">情人节贺卡</span><span class="tag">Ark Pixel</span></td>
+    </tr>
+    <tr>
+      <td class="pixelify" style="font-size:36px">Aremy</td>
+      <td class="ark" style="font-size:36px">Aremy</td>
+      <td><span class="ark" style="font-size:36px">天气预测交易机器人</span><span class="tag">Ark Pixel</span></td>
+    </tr>
+    <tr>
+      <td class="pixelify" style="font-size:36px">Polymarket Weather Bot</td>
+      <td class="ark" style="font-size:36px">Polymarket Weather Bot</td>
+      <td><span class="ark" style="font-size:36px">关于我</span><span class="tag">Ark Pixel</span></td>
+    </tr>
+  </table>
+
+  <h2>Desktop file labels — the size problem</h2>
+  <p class="note">Ark Pixel is a 12px bitmap. It is sharp at 12, 24, 36, 48 and blurs in between.
+     Your file labels are 16px today, which is not a multiple.</p>
+  <table>
+    <tr><th style="width:34%">16px — off-grid</th><th style="width:33%">24px — on-grid</th><th>12px — native</th></tr>
+    <tr>
+      <td><span class="ark bad" style="font-size:16px">两个 Claude 技能</span><span class="tag bad">blurred</span></td>
+      <td><span class="ark good" style="font-size:24px">两个 Claude 技能</span><span class="tag good">crisp</span></td>
+      <td><span class="ark good" style="font-size:12px">两个 Claude 技能</span><span class="tag good">crisp but small</span></td>
+    </tr>
+    <tr>
+      <td><span class="ark bad" style="font-size:16px">AI Adoption Playbook</span></td>
+      <td><span class="ark good" style="font-size:24px">AI Adoption Playbook</span></td>
+      <td><span class="ark good" style="font-size:12px">AI Adoption Playbook</span></td>
+    </tr>
+  </table>
+
+  <h2>Ark Pixel at its clean sizes</h2>
+  <p class="sizes">
+    <span class="ark" style="font-size:12px">高文熙 Manhay 12</span>
+    <span class="ark" style="font-size:24px">高文熙 Manhay 24</span>
+    <span class="ark" style="font-size:36px">高文熙 Manhay 36</span>
+    <span class="ark" style="font-size:48px">高文熙 Manhay 48</span>
+  </p>
+
+  <h2>Body text is not the question</h2>
+  <p class="note">Paragraphs stay in the system font either way — a pixel face is unreadable at
+     body sizes in either language. This decision only affects titles and file labels.</p>
+</body>
+</html>
