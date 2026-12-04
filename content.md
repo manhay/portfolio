@@ -367,3 +367,46 @@ blurb:
 updates:
 - 2026 年 9 月 | 按 MIT 开源发布。十个文件，依赖 kepano 的 Obsidian skills，而不是把它们打包进来。
 - 2026 年 9 月 | 做出来。从我自己整理库时的归档规则长出来，发现那些规则值得抽出来通用化。
+
+# research-papers
+accent: #b5523a / #ff8a65
+glyph: cli
+
+## en
+name: Research Papers
+tagline: A research tool for my coursework that answers from real papers and quotes the page for every claim
+meta: Solo, Claude skills + CLI, fork of agent-papers-cli
+demo: download | View on GitHub | https://github.com/manhay/uni-research-cli | Apache 2.0, built on agent-papers-cli by Shannon Shen
+
+blurb:
+This was a research setup I built in late 2026 for my final-year coursework. It is a fork of Shannon Shen's open-source agent-papers-cli, and it taught me that an answer I cannot trace back to a page is not research yet.
+
+AI research tools kept giving me confident answers with sources I could not check. So I built on a paper-reading command line and added /ask-papers. It answers one question from the best-matching high-quality papers and gives an exact quote, link and page for every claim. I added routes through my university library's official Elsevier, Springer and Wiley access, and a check that every route works before a session starts.
+
+Then the step worth writing down. Each answer was meant to be saved in my vault and linked to the coursework section it supports. But saving was optional, so answers given only in chat skipped the link, and I could not tell which sources belonged to which section. The fix was a rule with no exception: any research done for coursework is saved as a linked question note, even when it is also posted in chat.
+
+Learning from this, I now make the step I need later happen every time, instead of trusting myself to remember it.
+
+updates:
+- Dec 2026 | Coursework research is always saved as a linked question note. Published on GitHub.
+- Nov 2026 | Built /ask-papers, the library routes and /paper-status on top of agent-papers-cli.
+
+## zh
+name: Research Papers
+kind: 个人
+tagline: 一个为课程作业做的研究工具，只从真实论文里回答，每个说法都给出页码
+meta: 个人, Claude Skills + 命令行, 基于 agent-papers-cli
+demo: 在 GitHub 查看 | Apache 2.0，基于 Shannon Shen 的 agent-papers-cli
+
+blurb:
+这是我在 2026 年底为毕业年的课程作业做的一套研究工具。它基于 Shannon Shen 开源的 agent-papers-cli，它教会我的是，一个找不回原页的答案还不算研究。
+
+AI 研究工具总给我很有把握的答案，但来源我核对不了。所以我在一个读论文的命令行工具上加了 /ask-papers。它针对一个问题，从最匹配的高质量论文里作答，每个说法都给出原文引用、链接和页码。我还接入了学校图书馆的 Elsevier、Springer 和 Wiley 官方通道，并在每次开始前检查每条通道是否可用。
+
+然后是值得写下来的那一步。每个答案本该存进我的笔记库，并链接到它支持的作业章节。但存档是可选的，只在聊天里给出的答案就漏掉了链接，我分不清哪些来源属于哪一节。解决办法是一条没有例外的规则：凡是为作业做的研究，都存成带链接的问题笔记，即使它也发在了聊天里。
+
+从这里学到的是，以后要用到的那一步，要让它每次都自动发生，而不是指望自己记得。
+
+updates:
+- 2026 年 12 月 | 作业研究一律存成带链接的问题笔记。在 GitHub 公开发布。
+- 2026 年 11 月 | 在 agent-papers-cli 之上做出 /ask-papers、图书馆通道和 /paper-status。
