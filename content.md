@@ -26,7 +26,7 @@ user: yes
 
 ## en
 name: Manhay Ko
-tagline: Year 3 at Manchester — product delivery intern, aspiring AI product manager
+tagline: Final year at Manchester, building Clutchable, aspiring AI product manager
 meta: Profile
 demo: download | Download CV | assets/manhay-ko-cv.pdf | PDF · Chinese
 
@@ -37,7 +37,9 @@ I am studying Information Technology Management for Business at the University o
 
 My way of working has stayed the same across every project: first work out what the real business problem is, then build the technical answer to it, then make sure the people who need it actually use it. It is not a process I set up deliberately so much as what I keep coming back to when a project starts to drift.
 
-Right now I am a product delivery intern at ReOrc, on Syfo. I own requirement definition end to end and work directly with engineering: writing PRDs, running feature iterations, and digging into Agent Skills, MCP and multi-agent orchestration to turn what the technology can actually do into product decisions. The piece I am most pleased with is the onboarding rebuild, where I argued the flow should stop asking new users who they are and start asking what they redo every week, which measurably lowered the barrier to first value.
+This summer I finished a product delivery internship at ReOrc, on Syfo. I owned requirement definition end to end and worked directly with engineering: writing PRDs, running feature iterations, and digging into Agent Skills, MCP and multi-agent orchestration to turn what the technology can actually do into product decisions. The piece I am most pleased with is the onboarding rebuild, where I argued the flow should stop asking new users who they are and start asking what they redo every week, which measurably lowered the barrier to first value.
+
+Right now I am building Clutchable with a group of classmates: a shared cloud workspace where everyone brings their own AI session into one space, so people and their agents can work on the same thing together.
 
 The AI part is not something I manage from a distance. I work with agents every day and build with them: I have published an open-source Claude skill, I run multi-agent setups where agents and people hand work to each other, and I am helping a small design studio adopt an agent platform it can run itself. Testing where the models actually break is how I decide what a product can honestly promise, and that judgment is the core of the AI product manager I am becoming.
 
@@ -50,7 +52,8 @@ Outside that: second place out of ten teams at the MEC x MBS university entrepre
 Open any file to see what I have been building.
 
 updates:
-- Aug 2026 — | Product delivery intern at ReOrc, on Syfo. PRDs, feature iteration, onboarding redesign, Marketplace module spec.
+- Nov 2026 — | Building Clutchable with the Eatsy 2.0 group: a shared workspace where each person brings their own AI session.
+- Aug–Sep 2026 | Product delivery intern at ReOrc, on Syfo. PRDs, feature iteration, onboarding redesign, Marketplace module spec.
 - Jul–Aug 2025 | Corporate Quality & Sustainability intern, Crystal Group, Hong Kong. Built the SAP composition parser; proposed a three-year CQS digitisation roadmap.
 - Mar 2025 | Second place, MEC x MBS university entrepreneurship hackathon: business model, technical validation and live demo, against ten teams.
 - Sept 2024 — | BSc Information Technology Management for Business, University of Manchester. Best marks so far in Software Application Development (84%) and Marketing Principles (82%).
@@ -60,7 +63,7 @@ updates:
 ## zh
 name: 高文熙
 kind: 简介
-tagline: 曼彻斯特大学大三 — 产品交付实习生，目标是 AI 产品经理
+tagline: 曼彻斯特大学大三，正在做 Clutchable，目标是 AI 产品经理
 meta: 简介
 demo: 下载简历 | PDF · 中文
 
@@ -71,7 +74,9 @@ blurb:
 
 我的做法在每一个项目里都一样：先想清楚真正的业务问题是什么，再针对性地做出技术方案，最后确保需要它的人真的用起来。这与其说是我刻意设下的流程，不如说是项目一跑偏我就会回到的那个起点。
 
-目前我在反曲 ReOrc 做 Syfo 的产品交付实习生，端到端负责需求定义，直接和研发协作：写 PRD、推动功能迭代，深入 Agent Skills、MCP 和多 Agent 编排，把技术真正能做到的事转成产品决策。我自己最满意的是新手引导的重构：我主张流程不该先问用户是谁，而该问他们每周在重复做什么，这实打实降低了上手门槛。
+今年夏天我完成了在反曲 ReOrc 做 Syfo 产品交付的实习，当时端到端负责需求定义，直接和研发协作：写 PRD、推动功能迭代，深入 Agent Skills、MCP 和多 Agent 编排，把技术真正能做到的事转成产品决策。我自己最满意的是新手引导的重构：我主张流程不该先问用户是谁，而该问他们每周在重复做什么，这实打实降低了上手门槛。
+
+现在我和几位同学一起在做 Clutchable：一个共享的云端工作区，每个人把自己的 AI 会话带进同一个空间，让人和各自的 Agent 一起推进同一件事。
 
 AI 这部分我不是隔着距离在管。我每天都和 agent 一起干活，也亲手做东西：发布过一个开源的 Claude skill，跑过 agent 和人互相接力的多 agent 协作，眼下还在帮一家小设计工作室用起来一个它能自己运营的 agent 平台。亲手试出模型在哪里会失手，是我判断一个产品能诚实承诺什么的依据，也是我正在成为的那种 AI 产品经理的核心。
 
@@ -84,7 +89,8 @@ AI 这部分我不是隔着距离在管。我每天都和 agent 一起干活，�
 打开任何一个文件，看看我在做什么。
 
 updates:
-- 2026 年 8 月至今 | 反曲 ReOrc，Syfo 产品交付实习生。PRD、功能迭代、新手引导重构、Marketplace 模块方案。
+- 2026 年 11 月至今 | 和 Eatsy 2.0 小组一起做 Clutchable：一个让每个人把自己的 AI 会话带进同一空间的共享工作区。
+- 2026 年 8–9 月 | 反曲 ReOrc，Syfo 产品交付实习生。PRD、功能迭代、新手引导重构、Marketplace 模块方案。
 - 2025 年 7–8 月 | 香港晶苑集团，企业品质与可持续发展实习生。做了 SAP 成分解析工具，并提出三年数字化路线图。
 - 2025 年 3 月 | MEC x MBS 大学创业黑客松第二名：商业模式、技术验证和现场演示，十支队伍中胜出。
 - 2024 年 9 月至今 | 曼彻斯特大学，信息技术管理学（荣誉）学士。目前成绩最好的是软件应用开发（84%）和市场营销原理（82%）。
